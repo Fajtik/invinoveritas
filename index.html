@@ -1,160 +1,1811 @@
+
 <!DOCTYPE html>
 <html lang="cs">
-
 <head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<meta http-equiv="X-UA-Compatible" content="ie=edge">
-	<title>Javascript 01 - 07 - Cvičení</title>
-	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/css/bootstrap.min.css"
-		integrity="sha384-Vkoo8x4CGsO3+Hhxv8T/Q5PaXtkKtu6ug5TOeNV6gBiFeWPGFN9MuhOf23Q9Ifjh" crossorigin="anonymous">
-	<script defer src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.13.0/js/all.min.js"></script>
-	<style>
-		.sokujici-odhaleni { width: 300px; height: 300px; position: relative; }
-		.sokujici-odhaleni .kryti { position: absolute; min-height: 100%; min-width: 100%; z-index: 999; }
-		.sokujici-odhaleni .obrazek { position: absolute; min-height: 100%; min-width: 100%; max-width: 100%; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>In Vino Veritas — Vinotéka Pardubice</title>
+<meta name="description" content="Vinotéka In Vino Veritas v Pardubicích nabízí výběrová vína, degustace s certifikovaným sommeliérem, řízené degustace a odborné poradenství.">
+<style>
+:root {
+  --sand: #F5F0E8;
+  --sand-mid: #EDE6D8;
+  --sand-dark: #E0D8C8;
+  --linen: #FAF8F4;
+  --terracotta: #C4785A;
+  --terracotta-light: #D4896A;
+  --bark: #6B5A48;
+  --bark-light: #8B7A68;
+  --ink: #2A2218;
+  --ink-mid: #3E3428;
+  --ink-light: #5A5040;
+  --gold: #B89860;
+  --gold-light: #D4B880;
+  --white: #FFFFFF;
+  --border: rgba(107,90,72,0.15);
+  --border-strong: rgba(107,90,72,0.25);
+  --font-serif: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-sans: Helvetica Neue, Helvetica, Arial, sans-serif;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
 
-	</style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--linen);
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--sand); }
+::-webkit-scrollbar-thumb { background: var(--terracotta); }
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 500;
+  padding: 0 5vw; height: 68px;
+  display: flex; align-items: center; justify-content: space-between;
+  transition: background 0.5s ease, box-shadow 0.5s ease;
+}
+nav.scrolled {
+  background: rgba(250,248,244,0.96);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 1px 0 var(--border);
+}
+.nav-logo { display: flex; align-items: center; gap: 14px; text-decoration: none; }
+
+/* SVG LOGO — tree-like amber essence style */
+.nav-logo-svg { width: 36px; height: 36px; }
+
+.nav-logo-text { display: flex; flex-direction: column; line-height: 1; }
+.nav-logo-text .brand {
+  font-family: var(--font-serif); font-size: 1.05rem; font-weight: 400;
+  color: var(--ink); letter-spacing: 0.04em;
+}
+.nav-logo-text .sub {
+  font-size: 0.58rem; color: var(--bark-light); letter-spacing: 0.2em;
+  text-transform: uppercase; margin-top: 3px;
+}
+.nav-links { display: flex; gap: 2.5rem; list-style: none; align-items: center; }
+.nav-links a {
+  font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink-light); text-decoration: none; transition: color 0.25s;
+}
+.nav-links a:hover { color: var(--terracotta); }
+.nav-cta {
+  background: var(--terracotta); color: var(--white); border: none;
+  padding: 9px 22px; font-size: 0.72rem; letter-spacing: 0.1em;
+  text-transform: uppercase; cursor: pointer; font-family: var(--font-sans);
+  transition: background 0.3s ease; text-decoration: none; display: inline-block;
+}
+.nav-cta:hover { background: var(--terracotta-light); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
+.hamburger span { width: 22px; height: 1px; background: var(--linen); display: block; transition: all 0.4s var(--ease); }
+nav:not(.scrolled) .nav-logo-text .brand { color: var(--linen); }
+nav:not(.scrolled) .nav-logo-text .sub { color: rgba(245,240,232,0.64); }
+nav:not(.scrolled) .nav-links a { color: rgba(245,240,232,0.78); }
+nav:not(.scrolled) .nav-links a:hover { color: var(--white); }
+nav.scrolled .nav-logo-text .brand { color: var(--ink); }
+nav.scrolled .nav-logo-text .sub { color: var(--bark-light); }
+nav.scrolled .nav-links a { color: var(--ink-light); }
+nav.scrolled .hamburger span { background: var(--ink); }
+
+/* ── MOBILE MENU ── */
+.mobile-menu {
+  position: fixed; inset: 0; background: var(--linen);
+  z-index: 490; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transform: translateX(100%); transition: transform 0.55s var(--ease);
+}
+.mobile-menu.open { transform: translateX(0); }
+.mobile-menu-links { list-style: none; text-align: center; }
+.mobile-menu-links li { margin-bottom: 1.8rem; }
+.mobile-menu-links a {
+  font-family: var(--font-serif); font-size: 2.2rem; font-weight: 300;
+  color: var(--ink); text-decoration: none; letter-spacing: 0.03em;
+  transition: color 0.3s ease;
+}
+.mobile-menu-links a:hover { color: var(--terracotta); }
+.mobile-menu-cta { margin-top: 2.5rem; }
+
+/* ── HERO / SMOOTH SCROLL INSPIRED ── */
+.hero {
+  min-height: 118vh;
+  background: var(--ink);
+  position: relative;
+  overflow: clip;
+  display: flex;
+  align-items: stretch;
+  color: var(--linen);
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(120deg, rgba(42,34,24,0.88), rgba(42,34,24,0.48)), url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?q=80&w=2070&auto=format&fit=crop');
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.04);
+  opacity: 1;
+  will-change: transform;
+}
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 72% 18%, rgba(196,120,90,0.34), transparent 28%), linear-gradient(180deg, rgba(42,34,24,0.05), rgba(42,34,24,0.86));
+}
+.hero-content {
+  position: relative;
+  z-index: 10;
+  padding: 118px 5vw 90px;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(420px, 1.1fr);
+  gap: clamp(2rem,5vw,6rem);
+  align-items: center;
+}
+.hero-left {
+  animation: fadeUp 1.2s var(--ease) both;
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  padding-top: 6vh;
+}
+@keyframes fadeUp { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+.hero-eyebrow { font-size: 0.68rem; letter-spacing: 0.28em; text-transform: uppercase; color: rgba(245,240,232,0.72); margin-bottom: 2rem; display: flex; align-items: center; gap: 1rem; }
+.hero-eyebrow::before { content:''; width:32px; height:1px; background:var(--terracotta-light); opacity:0.9; }
+.hero-title { font-family: var(--font-sans); font-size: clamp(4rem, 10vw, 10rem); font-weight: 700; line-height: 0.82; color: var(--linen); margin-bottom: 2rem; letter-spacing: -0.08em; text-transform: uppercase; }
+.hero-title em { font-style: normal; color: var(--terracotta-light); display: inline-block; }
+.hero-subtitle { font-size: clamp(1rem, 1.2vw, 1.2rem); line-height: 1.75; color: rgba(245,240,232,0.72); max-width: 500px; margin-bottom: 3rem; font-weight: 300; }
+.hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+.hero .btn-primary { background: var(--linen); color: var(--ink); }
+.hero .btn-primary:hover { background: var(--terracotta-light); color: var(--white); }
+.hero .btn-outline { color: var(--linen); border-color: rgba(245,240,232,0.28); }
+.hero .btn-outline:hover { border-color: var(--terracotta-light); color: var(--terracotta-light); }
+.btn-primary { background: var(--ink); color: var(--linen); border: none; padding: 15px 36px; font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.35s var(--ease); text-decoration: none; display: inline-block; }
+.btn-primary:hover { background: var(--terracotta); transform: translateY(-2px); }
+.btn-outline { background: transparent; color: var(--ink); border: 1px solid var(--border-strong); padding: 14px 36px; font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: all 0.35s var(--ease); text-decoration: none; display: inline-block; }
+.btn-outline:hover { border-color: var(--terracotta); color: var(--terracotta); }
+.hero-right {
+  position: relative;
+  min-height: 760px;
+  animation: fadeUp 1.4s 0.2s var(--ease) both;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+.hero-right::before { display: none; }
+.hero-stats {
+  position: relative;
+  z-index: 2;
+  background: rgba(250,248,244,0.92);
+  color: var(--ink);
+  padding: 1.5rem 1.6rem;
+  margin-bottom: 26px;
+  box-shadow: 0 18px 60px rgba(0,0,0,0.22);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.4rem;
+  border: 1px solid rgba(255,255,255,.35);
+  border-radius: 26px;
+  min-width: 420px;
+  will-change: transform;
+}
+.hero-stat .num { font-family: var(--font-sans); font-size: 2rem; font-weight: 700; color: var(--terracotta); line-height: 1; letter-spacing: -0.04em; }
+.hero-stat .lbl { font-size: 0.58rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--bark-light); margin-top: 6px; display: block; }
+
+/* ── MARQUEE ── */
+.marquee-strip {
+  background: var(--ink); overflow: hidden;
+  padding: 11px 0; border-top: 1px solid rgba(255,255,255,0.05);
+}
+.marquee-track {
+  display: flex; gap: 0; white-space: nowrap;
+  animation: marqueeScroll 35s linear infinite;
+}
+@keyframes marqueeScroll { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+.marquee-item {
+  font-size: 0.65rem; letter-spacing: 0.28em; text-transform: uppercase;
+  color: rgba(245,240,232,0.5); padding: 0 3rem;
+  display: inline-flex; align-items: center; gap: 3rem;
+}
+.marquee-item::after { content: '◆'; font-size: 0.35rem; opacity: 0.4; }
+
+/* ── ABOUT ── */
+.about { padding: 9rem 5vw; background: var(--linen); }
+.about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 7rem; align-items: center; max-width: 1300px; margin: 0 auto; }
+.about-visual { position: relative; }
+.about-img-main { width: 100%; aspect-ratio: 4/5; object-fit: cover; filter: sepia(8%); }
+.about-img-accent {
+  position: absolute; bottom: -3rem; right: -3rem;
+  width: 52%; aspect-ratio: 1; object-fit: cover;
+  border: 5px solid var(--linen); box-shadow: 0 16px 48px rgba(42,34,24,0.15);
+}
+.about-badge {
+  position: absolute; top: 2rem; left: -2rem;
+  background: var(--terracotta); color: var(--white);
+  padding: 1.5rem 1.25rem; text-align: center; font-family: var(--font-serif);
+}
+.about-badge .yr { font-size: 2rem; font-weight: 300; display: block; line-height: 1; }
+.about-badge .yl { font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; margin-top: 4px; opacity: 0.8; }
+
+.section-eyebrow { font-size: 0.68rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 1.5rem; }
+.section-title {
+  font-family: var(--font-serif); font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 300; line-height: 1.05; color: var(--ink);
+  margin-bottom: 1.5rem;
+}
+.section-title em { font-style: italic; color: var(--terracotta); }
+.section-text { font-size: 0.95rem; line-height: 1.9; color: var(--bark); margin-bottom: 1.5rem; font-weight: 300; }
+
+.about-features { display: flex; flex-direction: column; gap: 1.2rem; margin: 2.5rem 0; }
+.about-feature {
+  display: flex; gap: 1.2rem; align-items: flex-start;
+  padding-bottom: 1.2rem; border-bottom: 1px solid var(--border);
+}
+.about-feature:last-child { border-bottom: none; }
+.feature-icon { width: 42px; height: 42px; flex-shrink: 0; background: var(--sand); display: flex; align-items: center; justify-content: center; }
+.feature-icon svg { width: 18px; stroke: var(--terracotta); fill: none; stroke-width: 1.5; }
+.feature-text .ft { font-weight: 500; font-size: 0.88rem; color: var(--ink); margin-bottom: 2px; }
+.feature-text .fd { font-size: 0.82rem; color: var(--bark-light); font-weight: 300; }
+
+/* ── SERVICES / EXPANDING CARDS ── */
+.services { background: var(--sand); padding: 8rem 5vw; overflow: hidden; }
+.services-header { text-align: center; max-width: 620px; margin: 0 auto 5rem; }
+.services-grid {
+  display: flex;
+  gap: 1.15rem;
+  max-width: 1300px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+.service-card {
+  min-height: 430px;
+  flex: 1 1 0;
+  background: var(--ink);
+  color: var(--linen);
+  padding: 2rem;
+  transition: flex 0.72s var(--ease), transform 0.52s var(--ease), box-shadow 0.52s var(--ease);
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(245,240,232,0.12);
+  border-radius: 30px;
+  box-shadow: 0 18px 54px rgba(42,34,24,0.12);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.service-card:hover { flex: 1.36 1 0; transform: translateY(-8px); box-shadow: 0 28px 70px rgba(42,34,24,0.18); }
+.service-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: .72;
+  transition: transform 1s var(--ease), opacity .65s var(--ease);
+}
+.service-card:nth-child(1)::before { background-image: url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1300&q=80'); }
+.service-card:nth-child(2)::before { background-image: url('https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1300&q=80'); }
+.service-card:nth-child(3)::before { background-image: url('https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1300&q=80'); }
+.service-card:nth-child(4)::before { background-image: url('https://images.unsplash.com/photo-1528823872057-9c018a7a7553?auto=format&fit=crop&w=1300&q=80'); }
+.service-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(42,34,24,0.1) 0%, rgba(42,34,24,0.48) 42%, rgba(42,34,24,0.92) 100%);
+}
+.service-card:hover::before { transform: scale(1.08); opacity: .9; }
+.service-num, .service-title, .service-desc, .service-link { position: relative; z-index: 1; }
+.service-num {
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: rgba(245,240,232,0.72);
+  line-height: 1;
+  margin-bottom: 1.2rem;
+  letter-spacing: 0.18em;
+}
+.service-title { font-family: var(--font-sans); font-size: 1.55rem; font-weight: 700; color: var(--linen); margin-bottom: 1rem; letter-spacing: -0.03em; }
+.service-desc { font-size: 0.9rem; color: rgba(245,240,232,0.72); line-height: 1.75; font-weight: 300; max-width: 360px; }
+.service-link {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 2rem;
+  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--linen); text-decoration: none; transition: gap 0.3s ease;
+}
+.service-link:hover { gap: 14px; }
+.service-link svg { width: 14px; stroke: currentColor; fill: none; }
+
+/* ── WINES ── */
+.wines { padding: 8rem 5vw; background: var(--linen); }
+.wines-header { display: flex; justify-content: space-between; align-items: flex-end; max-width: 1300px; margin: 0 auto 4rem; }
+.wines-grid {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 1.35rem;
+  max-width: 1300px;
+  margin: 0 auto;
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 0.4rem 0 1.6rem;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.wines-grid::-webkit-scrollbar { height: 4px; }
+.wines-grid::-webkit-scrollbar-track { background: var(--sand); }
+.wines-grid::-webkit-scrollbar-thumb { background: var(--terracotta); }
+.wine-card {
+  background: var(--white); border: 1px solid var(--border);
+  overflow: hidden; position: relative; transition: transform 0.42s var(--ease), box-shadow 0.42s var(--ease);
+  transform-style: preserve-3d; will-change: transform;
+  flex: 0 0 244px;
+  scroll-snap-align: start;
+}
+.wine-card:hover { box-shadow: 0 16px 48px rgba(42,34,24,0.1); transform: translateY(-6px); }
+.wine-card-img { aspect-ratio: 3/4; overflow: hidden; }
+.wine-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.95s var(--ease); filter: sepia(8%); }
+.wine-card:hover .wine-card-img img { transform: scale(1.07); }
+.wine-card-body { padding: 1.5rem; }
+.wine-region { font-size: 0.62rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 7px; }
+.wine-name { font-family: var(--font-serif); font-size: 1.25rem; font-weight: 400; color: var(--ink); margin-bottom: 6px; }
+.wine-desc { font-size: 0.82rem; color: var(--bark); line-height: 1.7; font-weight: 300; }
+.wine-tag {
+  position: absolute; top: 1rem; right: 1rem;
+  background: var(--terracotta); color: var(--white);
+  padding: 3px 10px; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+/* ── DEGUSTACE ── */
+.degustace {
+  background: var(--ink);
+  padding: 8rem 5vw;
+  position: relative;
+  overflow: hidden;
+  color: var(--linen);
+}
+.degustace::before {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(90deg, rgba(42,34,24,0.96) 0%, rgba(42,34,24,0.82) 45%, rgba(42,34,24,0.28) 100%),
+    url('https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=2200&q=85');
+  background-size:cover;
+  background-position:center;
+  transform: scale(1.06);
+  transition: transform 1.3s var(--ease);
+}
+.degustace.visible::before { transform: scale(1); }
+.degustace::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(circle at 72% 22%, rgba(196,120,90,0.28), transparent 30%),
+    linear-gradient(180deg, rgba(42,34,24,0), rgba(42,34,24,0.82));
+  pointer-events:none;
+}
+.degustace-inner { position:relative; z-index:10; max-width:1220px; margin:0 auto; }
+.degustace-layout {
+  display:grid;
+  grid-template-columns: minmax(0, .92fr) minmax(360px, .72fr);
+  gap: clamp(2rem, 5vw, 5rem);
+  align-items:center;
+}
+.degustace-content {
+  max-width: 650px;
+  opacity: 0;
+  transform: translateY(34px);
+  transition: opacity .95s var(--ease), transform .95s var(--ease);
+}
+.degustace.visible .degustace-content { opacity: 1; transform: translateY(0); }
+.degustace .section-eyebrow { color: var(--terracotta-light); }
+.degustace .section-title { color: var(--linen); margin-bottom: 1.6rem; }
+.degustace .section-title em { color: var(--terracotta-light); }
+.degustace .section-text { max-width: 570px; margin: 0 0 2.4rem; color: rgba(245,240,232,0.76); }
+.degustace-media {
+  position: relative;
+  min-height: 520px;
+  border-radius: 34px;
+  overflow: hidden;
+  box-shadow: 0 32px 80px rgba(0,0,0,0.24);
+  border: 1px solid rgba(245,240,232,0.13);
+  opacity: 0;
+  transform: translateY(50px) scale(.96);
+  transition: opacity 1.05s .12s var(--ease), transform 1.05s .12s var(--ease);
+}
+.degustace.visible .degustace-media,
+.degustace-media.visible { opacity: 1; transform: translateY(0) scale(1); }
+.degustace-media img {
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0;
+  object-fit:cover;
+  filter: sepia(8%) contrast(1.03) brightness(.92);
+  transform: scale(1.08);
+  transition: transform 1.25s var(--ease);
+}
+.degustace.visible .degustace-media img,
+.degustace-media.visible img { transform: scale(1); }
+.degustace-media::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  background: linear-gradient(180deg, rgba(42,34,24,0.04), rgba(42,34,24,0.58));
+}
+.degustace-card {
+  position:absolute;
+  left: 1.4rem;
+  right: 1.4rem;
+  bottom: 1.4rem;
+  z-index:2;
+  background: rgba(250,248,244,0.92);
+  color: var(--ink);
+  border-radius: 26px;
+  padding: 1.35rem 1.45rem;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.22);
+}
+.degustace-card strong { display:block; font-size:1.25rem; letter-spacing:-0.03em; margin-bottom:.35rem; color:var(--terracotta); }
+.degustace-card span { display:block; color:var(--bark); font-size:.86rem; line-height:1.55; }
+.deg-options {
+  display:grid;
+  grid-template-columns: 1fr;
+  gap:.85rem;
+  margin: 0 0 2.4rem;
+  max-width: 620px;
+}
+.deg-option {
+  display:grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items:start;
+  background: rgba(250,248,244,0.08);
+  border: 1px solid rgba(245,240,232,0.12);
+  padding: 1.15rem 1.25rem;
+  text-align:left;
+  border-radius: 22px;
+  backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateX(-22px);
+  transition: opacity .78s var(--ease), transform .78s var(--ease), background .38s var(--ease), border-color .38s var(--ease);
+}
+.degustace.visible .deg-option { opacity:1; transform: translateX(0); }
+.degustace.visible .deg-option:nth-child(1) { transition-delay: .08s; }
+.degustace.visible .deg-option:nth-child(2) { transition-delay: .16s; }
+.degustace.visible .deg-option:nth-child(3) { transition-delay: .24s; }
+.deg-option::before {
+  content: attr(data-num);
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--terracotta);
+  color: var(--linen);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:.7rem;
+  letter-spacing:.12em;
+}
+.deg-option:hover { background: rgba(250,248,244,0.14); border-color: rgba(245,240,232,0.22); transform: translateX(4px); }
+.deg-option-title { font-family: var(--font-sans); font-size: 1.02rem; font-weight: 700; color: var(--linen); margin-bottom: 0.35rem; letter-spacing:-.02em; }
+.deg-option-desc { font-size: 0.83rem; color: rgba(245,240,232,0.68); line-height: 1.65; font-weight: 300; }
+
+/* ── GALLERY ── */
+.gallery { padding: 8rem 5vw; background: var(--linen); }
+.gallery-header { max-width: 1300px; margin: 0 auto 3rem; display: flex; justify-content: space-between; align-items: flex-end; }
+.gallery-grid {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+.gallery-item {
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  display: block;
+  border-radius: 22px;
+  background: var(--sand);
+  box-shadow: 0 10px 34px rgba(42,34,24,0.08);
+  min-height: 260px;
+  aspect-ratio: 4 / 3;
+}
+.gallery-item:nth-child(6n+1) { grid-column: span 5; aspect-ratio: 5 / 4; }
+.gallery-item:nth-child(6n+2) { grid-column: span 3; aspect-ratio: 3 / 4; }
+.gallery-item:nth-child(6n+3) { grid-column: span 4; aspect-ratio: 4 / 3; }
+.gallery-item:nth-child(6n+4) { grid-column: span 4; aspect-ratio: 4 / 5; }
+.gallery-item:nth-child(6n+5) { grid-column: span 5; aspect-ratio: 5 / 3.5; }
+.gallery-item:nth-child(6n+6) { grid-column: span 3; aspect-ratio: 3 / 4; }
+.gallery-item img, .gallery-item video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.7s var(--ease);
+  background: var(--sand-mid);
+}
+.gallery-item img { filter: sepia(6%); }
+.gallery-item:hover img, .gallery-item:hover video { transform: scale(1.05); }
+.gallery-item-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 45%, rgba(42,34,24,.42));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+  pointer-events: none;
+}
+.gallery-item:hover .gallery-item-overlay { background: rgba(42,34,24,0.35); }
+.gallery-item-overlay svg { width: 36px; opacity: 0; transition: opacity 0.3s; stroke: var(--linen); fill: none; }
+.gallery-item:hover .gallery-item-overlay svg { opacity: 1; }
+.gallery-item.is-video::after {
+  content: 'Video';
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(42,34,24,0.62);
+  color: var(--linen);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.gallery-item video { filter: saturate(1.02) contrast(1.03); }
+
+/* ── NEWS ── */
+.news { background: var(--sand); padding: 8rem 5vw; }
+.news-header { max-width: 1300px; margin: 0 auto 4rem; display: flex; justify-content: space-between; align-items: flex-end; }
+.news-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+  gap: 1.6rem;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+.news-card {
+  background: rgba(255,255,255,0.86);
+  overflow: hidden;
+  border: 1px solid rgba(107,90,72,0.12);
+  border-radius: 28px;
+  transition: all 0.42s var(--ease);
+  box-shadow: 0 14px 44px rgba(42,34,24,0.08);
+  padding: .72rem;
+}
+.news-card:hover { box-shadow: 0 24px 70px rgba(42,34,24,0.14); transform: translateY(-7px); background: var(--white); }
+.news-card-img { aspect-ratio: 16/10; overflow: hidden; border-radius: 22px; background: var(--sand-mid); }
+.news-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); filter: sepia(8%); }
+.news-card:hover .news-card-img img { transform: scale(1.05); }
+.news-card-body { padding: 1.55rem 1.35rem 1.35rem; }
+.news-date {
+  display: inline-flex;
+  padding: .38rem .72rem;
+  border-radius: 999px;
+  background: rgba(196,120,90,0.1);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+  margin-bottom: 1rem;
+}
+.news-title { font-family: var(--font-sans); font-size: 1.28rem; font-weight: 700; color: var(--ink); margin-bottom: 0.75rem; line-height: 1.25; letter-spacing: -0.03em; }
+.news-excerpt { font-size: 0.86rem; color: var(--bark); line-height: 1.72; font-weight: 300; }
+.news-more {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 1.35rem;
+  font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--terracotta); text-decoration: none; transition: gap 0.3s;
+}
+.news-more:hover { gap: 13px; }
+.news-more svg { width: 14px; stroke: currentColor; fill: none; }
+
+/* ── AUTO IMAGE SLIDER ── */
+.slider-section { background: var(--linen); padding: 2rem 0 5rem; overflow: hidden; }
+.slider-header { display: none; }
+.slider-mask {
+  overflow: hidden;
+  -webkit-mask: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+  mask: linear-gradient(90deg, transparent 0%, black 8%, black 92%, transparent 100%);
+}
+.slider-track {
+  display: flex; gap: 1.4rem; width: max-content; padding-left: 5vw;
+  animation: sliderScroll 28s linear infinite;
+}
+.slider-track:hover { animation-play-state: paused; }
+@keyframes sliderScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.slider-item {
+  width: 280px; height: 340px; flex-shrink: 0; overflow: hidden; position: relative;
+  border-radius: 28px; border: 1px solid var(--border); box-shadow: 0 18px 44px rgba(42,34,24,0.1);
+}
+.slider-item:nth-child(4n+2) { margin-top: 26px; }
+.slider-item:nth-child(4n+3) { margin-top: 56px; }
+.slider-item img { width: 100%; height: 100%; object-fit: cover; filter: sepia(8%); transition: transform 0.6s var(--ease); }
+.slider-item:hover img { transform: scale(1.06); }
+
+/* ── TESTIMONIALS ── */
+.testimonials {
+  background:
+    radial-gradient(circle at 18% 18%, rgba(196,120,90,0.16), transparent 26%),
+    linear-gradient(180deg, #2A2218 0%, #352a1f 100%);
+  padding: 8rem 5vw;
+}
+.testimonials-header { text-align: center; margin-bottom: 5rem; }
+.testimonials-header .section-title { color: var(--linen); }
+.testimonials-track {
+  display: grid;
+  grid-template-columns: minmax(260px, .92fr) minmax(320px, 1.15fr) minmax(260px, .92fr);
+  gap: 1.6rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  align-items: center;
+}
+.testimonial-card {
+  padding: 2.2rem;
+  border: 1px solid rgba(245,240,232,0.1);
+  position: relative;
+  background: rgba(250,248,244,0.94);
+  border-radius: 32px;
+  color: var(--ink);
+  box-shadow: 0 24px 70px rgba(0,0,0,0.18);
+  overflow: hidden;
+}
+.testimonial-card:nth-child(2) { transform: translateY(-22px); padding: 2.8rem; }
+.testimonial-card::before {
+  content: '';
+  position: absolute;
+  width: 170px;
+  height: 170px;
+  border-radius: 50%;
+  right: -58px;
+  top: -58px;
+  background: rgba(196,120,90,0.12);
+}
+.testimonial-quote {
+  font-family: var(--font-serif);
+  font-size: 5rem;
+  color: rgba(196,120,90,0.22);
+  line-height: 1;
+  position: absolute;
+  top: 1rem;
+  right: 1.4rem;
+}
+.testimonial-text {
+  font-family: var(--font-sans);
+  font-size: 0.98rem;
+  line-height: 1.78;
+  color: var(--bark);
+  font-style: normal;
+  margin-bottom: 2rem;
+  position: relative;
+  z-index: 1;
+}
+.testimonial-author { display: flex; align-items: center; gap: 1rem; position: relative; z-index: 1; }
+.testimonial-avatar { width: 58px; height: 58px; border-radius: 18px; object-fit: cover; filter: sepia(12%); box-shadow: 0 10px 28px rgba(42,34,24,0.14); }
+.testimonial-name { font-weight: 700; font-size: 0.92rem; color: var(--ink); }
+.testimonial-role { font-size: 0.74rem; color: var(--bark-light); }
+.testimonial-stars {
+  color: var(--terracotta);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  margin-bottom: 1.35rem;
+  display: inline-flex;
+  padding: 0.36rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(196,120,90,0.1);
+  position: relative;
+  z-index: 1;
+}
+
+/* ── CONTACT ── */
+.contact { padding: 8rem 5vw; background: var(--linen); }
+.contact-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; align-items: start; }
+.contact-detail { display: flex; gap: 1.2rem; align-items: flex-start; margin-bottom: 2rem; }
+.contact-detail-icon { width: 42px; height: 42px; flex-shrink: 0; background: var(--sand); display: flex; align-items: center; justify-content: center; }
+.contact-detail-icon svg { width: 16px; stroke: var(--terracotta); fill: none; stroke-width: 1.5; }
+.contact-label { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--bark-light); margin-bottom: 5px; }
+.contact-value { font-size: 0.92rem; color: var(--ink); line-height: 1.65; }
+.contact-value a { color: var(--ink); text-decoration: none; transition: color 0.25s; }
+.contact-value a:hover { color: var(--terracotta); }
+
+.contact-form { background: var(--sand); padding: 3rem; border: 1px solid var(--border); }
+.form-group { margin-bottom: 1.5rem; }
+.form-label { font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--bark-light); display: block; margin-bottom: 7px; }
+.form-input, .form-select, .form-textarea {
+  width: 100%; background: var(--linen); border: 1px solid var(--border);
+  padding: 12px 14px; font-family: var(--font-sans); font-size: 0.9rem;
+  color: var(--ink); outline: none; transition: border-color 0.3s; appearance: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--terracotta); background: var(--white); }
+.form-textarea { resize: vertical; min-height: 130px; }
+.form-submit {
+  background: var(--terracotta); color: var(--white); border: none; width: 100%;
+  padding: 15px; font-family: var(--font-sans); font-size: 0.78rem;
+  letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer;
+  transition: background 0.3s; margin-top: 0.5rem;
+}
+.form-submit:hover { background: var(--ink); }
+.form-msg { padding: 12px 14px; background: rgba(196,120,90,0.12); border-left: 3px solid var(--terracotta); font-size: 0.82rem; color: var(--terracotta); margin-top: 1rem; display: none; }
+
+/* ── MAP ── */
+.map-section { height: 420px; position: relative; overflow: hidden; background: var(--sand-dark); }
+.map-section iframe { width: 100%; height: 100%; border: none; filter: sepia(25%) contrast(0.9); }
+.map-pin-card {
+  position: absolute; top: 50%; left: 5vw; transform: translateY(-50%);
+  background: var(--linen); padding: 2rem 2.5rem; max-width: 280px;
+  box-shadow: 0 8px 32px rgba(42,34,24,0.15); border: 1px solid var(--border);
+  z-index: 10;
+}
+.map-pin-card h4 { font-family: var(--font-serif); font-size: 1.25rem; color: var(--ink); margin-bottom: 0.75rem; font-weight: 400; }
+.map-pin-card p { font-size: 0.85rem; color: var(--bark); line-height: 1.65; margin-bottom: 1.2rem; font-weight: 300; }
+.map-pin-card a {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--terracotta); text-decoration: none; transition: gap 0.3s;
+}
+.map-pin-card a:hover { gap: 10px; }
+
+/* ── FOOTER ── */
+footer { background: var(--ink); padding: 5rem 5vw 2rem; border-top: 1px solid rgba(255,255,255,0.06); }
+.footer-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 3rem; max-width: 1300px; margin: 0 auto 4rem; }
+.footer-brand .footer-logo { margin-bottom: 1.5rem; display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.footer-brand .footer-logo .brand { color: var(--linen); }
+.footer-brand .footer-logo .sub { color: rgba(245,240,232,0.35); }
+.footer-tagline { font-size: 0.85rem; color: rgba(245,240,232,0.35); line-height: 1.8; font-weight: 300; max-width: 240px; }
+.footer-heading { font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 1.5rem; }
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 0.75rem; }
+.footer-links a { font-size: 0.85rem; color: rgba(245,240,232,0.45); text-decoration: none; transition: color 0.25s; }
+.footer-links a:hover { color: var(--linen); }
+.footer-contact-item { font-size: 0.82rem; color: rgba(245,240,232,0.4); margin-bottom: 0.7rem; line-height: 1.6; font-weight: 300; }
+.footer-contact-item a { color: inherit; text-decoration: none; transition: color 0.25s; }
+.footer-contact-item a:hover { color: rgba(245,240,232,0.75); }
+.footer-bottom { border-top: 1px solid rgba(255,255,255,0.06); padding-top: 2rem; max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+.footer-copy { font-size: 0.75rem; color: rgba(245,240,232,0.2); }
+.footer-legal a { font-size: 0.75rem; color: rgba(245,240,232,0.2); text-decoration: none; margin-left: 1.5rem; transition: color 0.25s; }
+.footer-legal a:hover { color: rgba(245,240,232,0.5); }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.75s var(--ease), transform 0.75s var(--ease); }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ── ADMIN ── */
+.admin-trigger {
+  position: fixed; bottom: 2rem; right: 2rem;
+  width: 46px; height: 46px; background: var(--linen); border: 1px solid var(--border);
+  cursor: pointer; z-index: 600; display: flex; align-items: center; justify-content: center;
+  transition: all 0.3s; opacity: 0.25; box-shadow: 0 4px 12px rgba(42,34,24,0.1);
+}
+.admin-trigger:hover { opacity: 1; border-color: var(--terracotta); }
+.admin-trigger svg { width: 18px; stroke: var(--terracotta); fill: none; stroke-width: 1.5; }
+.admin-overlay {
+  position: fixed; inset: 0; background: rgba(42,34,24,0.92);
+  z-index: 700; display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.admin-overlay.open { display: flex; }
+.admin-login { background: var(--linen); border: 1px solid var(--border); padding: 3rem; width: 100%; max-width: 380px; }
+.admin-login h3 { font-family: var(--font-serif); font-size: 1.7rem; color: var(--ink); margin-bottom: 0.5rem; }
+.admin-login p { font-size: 0.85rem; color: var(--bark); margin-bottom: 2.5rem; }
+.admin-panel { background: var(--linen); border: 1px solid var(--border); width: 95vw; max-width: 1100px; max-height: 90vh; overflow-y: auto; display: none; }
+.admin-panel.open { display: block; }
+.admin-header { background: var(--sand); padding: 1.5rem 2rem; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
+.admin-header h2 { font-family: var(--font-serif); font-size: 1.4rem; color: var(--ink); }
+.admin-close { background: none; border: 1px solid var(--border); padding: 7px 14px; color: var(--bark); cursor: pointer; font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0.1em; }
+.admin-body { padding: 2rem; }
+.admin-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem; flex-wrap: wrap; }
+.admin-tab {
+  padding: 9px 18px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--bark-light); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.3s; background: none; border-top: none; border-left: none; border-right: none;
+  font-family: var(--font-sans);
+}
+.admin-tab.active { color: var(--terracotta); border-bottom-color: var(--terracotta); }
+.admin-section { display: none; }
+.admin-section.active { display: block; }
+.admin-field { margin-bottom: 1.5rem; }
+.admin-field label { font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--bark-light); display: block; margin-bottom: 7px; }
+.admin-field input, .admin-field textarea, .admin-field select {
+  width: 100%; background: var(--white); border: 1px solid var(--border);
+  padding: 11px 13px; font-family: var(--font-sans); font-size: 0.88rem;
+  color: var(--ink); outline: none; transition: border-color 0.3s;
+}
+.admin-field input:focus, .admin-field textarea:focus { border-color: var(--terracotta); }
+.admin-field textarea { resize: vertical; min-height: 100px; }
+.admin-save { background: var(--terracotta); color: var(--white); border: none; padding: 11px 28px; font-family: var(--font-sans); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.3s; }
+.admin-save:hover { background: var(--ink); }
+.admin-news-list { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 2rem; }
+.admin-news-item { background: var(--sand); border: 1px solid var(--border); padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center; }
+.admin-news-item span { color: var(--ink); font-size: 0.88rem; }
+.admin-news-item .adm-del { background: none; border: 1px solid var(--border); color: var(--bark-light); padding: 4px 10px; cursor: pointer; font-size: 0.72rem; transition: all 0.3s; }
+.admin-news-item .adm-del:hover { border-color: #c33; color: #c33; }
+.admin-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.admin-msg { padding: 10px 14px; background: rgba(196,120,90,0.12); border-left: 3px solid var(--terracotta); font-size: 0.82rem; color: var(--terracotta); margin-top: 1rem; display: none; }
+.admin-section-title { font-family: var(--font-serif); font-size: 1.25rem; color: var(--ink); margin-bottom: 1.5rem; }
+
+/* ── PAGE LOADER ── */
+.page-loader { position: fixed; inset: 0; background: var(--linen); z-index: 9999; display: flex; align-items: center; justify-content: center; transition: opacity 0.7s ease 0.2s, visibility 0.7s ease 0.2s; }
+.page-loader.done { opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-logo { animation: loaderPulse 1.5s ease-in-out infinite; }
+@keyframes loaderPulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 1; transform: scale(1.03); } }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1100px) {
+  .hero { min-height: auto; }
+  .hero-content { grid-template-columns: 1fr; text-align: center; padding-top: 120px; padding-bottom: 70px; min-height: auto; }
+  .hero-left { display: flex; flex-direction: column; align-items: center; position: relative; top: auto; padding-top: 0; }
+  .hero-right { min-height: auto; justify-content: center; margin-top: 3rem; }
+  .hero-right::before { display: none; }
+  .hero-stats { min-width: 0; width: min(100%, 680px); }
+  .about-inner { grid-template-columns: 1fr; gap: 4rem; }
+  .about-img-accent, .about-badge { display: none; }
+  .degustace-layout { grid-template-columns: 1fr; }
+  .degustace-content { max-width: 760px; }
+  .degustace-media { min-height: 430px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .contact-inner { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .nav-links, .nav-cta { display: none; }
+  .hamburger { display: flex; }
+  .footer-grid { grid-template-columns: 1fr; }
+  .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+  .wines-header, .news-header, .gallery-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+  .wine-card { flex-basis: 236px; }
+  .degustace { padding: 6rem 5vw; }
+  .degustace-media { min-height: 340px; }
+  .degustace-card { left: 1rem; right: 1rem; bottom: 1rem; }
+  .gallery-grid { grid-template-columns: repeat(6, 1fr); }
+  .gallery-item:nth-child(n) { grid-column: span 3; aspect-ratio: 4 / 3; min-height: 220px; }
+  .map-pin-card { left: 50%; transform: translate(-50%, -50%); }
+}
+@media (max-width: 480px) {
+  .hero-title { font-size: 3.4rem; }
+  .hero-stats { grid-template-columns: 1fr; border-radius: 24px; }
+  .hero-stat { justify-content: flex-start; border-right: none !important; border-bottom: 1px solid rgba(107,90,72,0.12); }
+  .hero-stat:last-child { border-bottom: none; }
+  .services-grid { grid-template-columns: 1fr; }
+  .wine-card { flex-basis: 82vw; }
+  .degustace-media { min-height: 300px; }
+  .deg-option { grid-template-columns: 1fr; }
+  .deg-option::before { width: 34px; height: 34px; }
+  .gallery-grid { grid-template-columns: 1fr; }
+  .gallery-item:nth-child(n) { grid-column: auto; aspect-ratio: 4/3; min-height: 240px; }
+  .admin-grid-2 { grid-template-columns: 1fr; }
+}
+</style>
 </head>
-
 <body>
-	<div class="container pt-3">
-		<section class="mb-3">
-			<h1 class="mb-3">Javascript 01 - 07 - CVIČENÍ</h1>
-			<p class="alert alert-primary">
-				Vítejte ve cvičení, které se vrací ke všem znalostem, které jsme zatím probrali.
-				Budu se snažit vymýšlet jen ty jednodušší, ale určitě to nebude jednoduché...
-				Některé věci naleznete i v konzoli.
-			</p>
-		</section>
-		<section class="mb-3">
-			<h2>Hledá se javascriptový programátor!</h2>
-			<p>
-				Konzole má celou řadu využití, někdy ji využívají firmy, které hledají nové programátory,
-				napište do konzole následující text:<br>
-				<em>Ahoj zvědavče, baví tě JavaScript? Napiš nám na e-mail!</em><br>
-				<em>Vaše jméno a příjmení, váš e-mail</em>
-			</p>
-		</section>
-		<section class="mb-3">
-			<h2>Zábavná matematika</h2>
-			<p>
-				Počítání nás baví, pro práci použijeme ještě jednou konzoli. Napište skript, který pracuje s proměnnými
-				r - poloměr a pi (Math.PI???). Do konzole vypište výpočet vzorečku pro obvodu a obsahu kruhu.
-			</p>
-			<p class="text-italic">
-				Bonus: Ověřte, že r je číslo!!!
-			</p>
-		</section>
-		<section class="mb-3">
-			<h2>Super Slevy!</h2>
-			<p>
-				Všichni to známe, slevy hýbou světem, co ale ti, kteří tu slevu musí vypočítat? Nešlo by to nějak
-				zjednodušit? Samozřejmě, že šlo! Máme před sebou pole čísel (ceny výrobků: 55, 20, 15, 14, 99, 8),
-				porovnejte o kolik se liší průměrná cena po slevě 20% u všech výrobků. <br>
-				Pracujete s polem, a cykly, výsledek vypište do konzole.
-			</p>
-			<p class="font-italic">
-				Příklad: Původní ceny: 10, 20; Průměr: 15; Nová cena po slevě 50%: 5, 10; Průměr: 7.5; Rozdíl: 7.5;
-			</p>
-		</section>
-		<section class="mb-3">
-			<h2>Virutální peněženka</h2>
-			<p>
-				Vytvořte si javascript objekt pro vaší vlastní virtuální pěněženku. Peněženka má dvě vlastnosti
-				- jméno vlastníka, zůstatek a 3 metody - vlozPenize - přidá do pěněženky peníze podle parametru,
-				odeberPenize - odebere peníze v hodnotě uvedené v parametru, zobrazZustatek - zobrazí do konzole
-				text s počtem peněz v peněžence.
-			</p>
-			<p class="font-italic">
-				POZOR: Nelze jít do záporných čísel, je to potřeba ošetřit.
-			</p>
-		</section>
 
-		<section class="mb-3">
-			<h2>E-vizitka</h2>
-			<p>
-				V digitální světě musíte být vždy napřed, použijte javascript, abyste upravili
-				univerzální vizitku (viz níže), na vaší vizitku. Upravte v přiložené vizitce Vaše jméno,
-				váše motto a přidejte si vlastní obrázek, nesmíte však nijak upravovat přiložené HTML.
-			</p>
-			<div class="row justify-content-center">
-				<div class="col-md-6">
-					<div class="card vizitka mb-3">
-						<div class="row no-gutters">
-							<div class="col-md-4">
-								<img src="https://loremflickr.com/640/480/dog" class="card-img h-100" alt="Obrázek">
-							</div>
-							<div class="col-md-8">
-								<div class="card-body">
-									<h5 class="card-title">Vaše jméno</h5>
-									<p class="card-text">Sem se vejde vaše jméno s krátkým životním mottem nebo
-										myšlenkou.</p>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-			</div>
-		</section>
-		<section class="mb-3">
-			<h2>Náhodný balíček karet</h2>
-			<p>
-				V souboru cards.js je pole cards, které obsahuje velké množství karet ze hry Hearthstone,
-				vytvořte si náhodný balíček s 5 kartami. Tento balíček vytvořte pomocí javascriptu,
-				a všech 5 karet umístěte do divu s třídou balicek-karet.
-			</p>
-			<p>
-				Pro vytvoření karet použijte metody createElement a appendChild, pro generování náhodných čísel
-				využijte Math.random, opakování zajistěte pomocí cyklu.
-			</p>
-			<p class="font-italic">
-				POZOR: Stačí jen obrázky karet, jejichž url adresy jsou uložené ve vlastnosti image_url u každé karty.
-			</p>
+<!-- PAGE LOADER -->
+<div class="page-loader" id="pageLoader">
+  <div class="loader-logo">
+    <!-- Tree logo in amber essence style -->
+    <svg width="52" height="64" viewBox="0 0 52 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Trunk -->
+      <rect x="23" y="42" width="6" height="18" fill="#C4785A" rx="1"/>
+      <!-- Base roots -->
+      <path d="M23 58 Q16 60 12 64" stroke="#C4785A" stroke-width="1.5" fill="none"/>
+      <path d="M29 58 Q36 60 40 64" stroke="#C4785A" stroke-width="1.5" fill="none"/>
+      <!-- Main branches up -->
+      <path d="M26 42 Q26 34 20 28" stroke="#C4785A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M26 42 Q26 34 32 28" stroke="#C4785A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <path d="M26 36 Q26 30 26 22" stroke="#C4785A" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <!-- Secondary branches -->
+      <path d="M20 28 Q14 22 10 18" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M20 28 Q16 22 18 16" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M32 28 Q38 22 42 18" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M32 28 Q36 22 34 16" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M26 22 Q22 16 20 10" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M26 22 Q30 16 32 10" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M26 22 Q26 14 26 8" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <!-- Tips -->
+      <circle cx="10" cy="17" r="2.5" fill="#C4785A"/>
+      <circle cx="18" cy="15" r="2" fill="#C4785A"/>
+      <circle cx="20" cy="9" r="2" fill="#C4785A"/>
+      <circle cx="26" cy="6" r="2.5" fill="#C4785A"/>
+      <circle cx="32" cy="9" r="2" fill="#C4785A"/>
+      <circle cx="34" cy="15" r="2" fill="#C4785A"/>
+      <circle cx="42" cy="17" r="2.5" fill="#C4785A"/>
+    </svg>
+  </div>
+</div>
 
-			<div class="border balicek-karet" style="height: 320px;">
-				<img src="http://wow.zamimg.com/images/hearthstone/cards/enus/medium/HERO_02.png" alt="Obrázejk">
-			</div>
-		</section>
-		<section class="mb-3">
-			<h2>Šokující odhalení</h2>
-			<p>
-				Pod modrým čtvercem se skrývá tajemný obrázek, napište skript, který při kliknutí 
-				na čtverec odhalí, co se skrývá pod modrým čtvercem. Druhé kliknutí obrázek opět skryje.
-			</p>
-			<p class="font-italic">
-				Tip: Co takhle průhlednost?
-			</p>
-			<div class="sokujici-odhaleni">
-				<div class="kryti bg-primary"></div>
-				<img class="obrazek" src="https://cataas.com/cat?type=hq" alt="Překvapení">
-			</div>
-		</section>
-		<section class="mb-3">
-			<h2>Můj milý deníčku</h2>
-			<p>
-				Napište skript, který při stisknutí tlačítka přidá nakonec divu s třídou deníček
-				nový odstavec s obsahem z textového pole.
-			</p>
-			<p class="font-italic">
-				Ošetřete případy, kdy je textarea prázdná, tak aby se žádné vložení neprovedlo.
-			</p>
-			<h3>Osobní deníček</h3>
-			<div class="denicek border p-3 mb-3">
-				<h5>Záznamy v deníku:</h5>
-			</div>
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">
+    <svg class="nav-logo-svg" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="16" y="24" width="4" height="10" fill="#C4785A" rx="0.5"/>
+      <path d="M18 24 Q18 20 13 16" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M18 24 Q18 20 23 16" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M18 21 Q18 18 18 14" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M13 16 Q9 13 7 10" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M13 16 Q10 12 12 9" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M23 16 Q27 13 29 10" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M23 16 Q26 12 24 9" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M18 14 Q15 10 14 7" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M18 14 Q21 10 22 7" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <path d="M18 14 Q18 10 18 6" stroke="#C4785A" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <circle cx="7" cy="9" r="1.5" fill="#C4785A"/>
+      <circle cx="12" cy="8" r="1.3" fill="#C4785A"/>
+      <circle cx="14" cy="6" r="1.3" fill="#C4785A"/>
+      <circle cx="18" cy="5" r="1.5" fill="#C4785A"/>
+      <circle cx="22" cy="6" r="1.3" fill="#C4785A"/>
+      <circle cx="24" cy="8" r="1.3" fill="#C4785A"/>
+      <circle cx="29" cy="9" r="1.5" fill="#C4785A"/>
+    </svg>
+    <div class="nav-logo-text">
+      <span class="brand">In Vino Veritas</span>
+      <span class="sub">Vinotéka Pardubice</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#o-nas">O nás</a></li>
+    <li><a href="#sluzby">Služby</a></li>
+    <li><a href="#vina">Vína</a></li>
+    <li><a href="#degustace">Degustace</a></li>
+    <li><a href="#galerie">Galerie</a></li>
+    <li><a href="#aktuality">Aktuality</a></li>
+    <li><a href="#kontakt">Kontakt</a></li>
+  </ul>
+  <a href="#kontakt" class="nav-cta">Rezervace</a>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Menu">
+    <span id="h1"></span><span id="h2"></span><span id="h3"></span>
+  </button>
+</nav>
 
-			<label>Napište co se vám honí hlavou...</label>
-			<textarea class="form-control mb-3 zaznam" id="zaznam" rows="3"></textarea>
-			<button class="odeslatZaznam btn btn-primary btn-lg">Přidat záznam do deníčku</button>
-		</section>
-		<p class="text-center">
-			&copy; 2020 Procvičování javascriptu.
-		</p>
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <ul class="mobile-menu-links">
+    <li><a href="#o-nas" onclick="toggleMenu()">O nás</a></li>
+    <li><a href="#sluzby" onclick="toggleMenu()">Služby</a></li>
+    <li><a href="#vina" onclick="toggleMenu()">Vína</a></li>
+    <li><a href="#degustace" onclick="toggleMenu()">Degustace</a></li>
+    <li><a href="#galerie" onclick="toggleMenu()">Galerie</a></li>
+    <li><a href="#aktuality" onclick="toggleMenu()">Aktuality</a></li>
+    <li><a href="#kontakt" onclick="toggleMenu()">Kontakt</a></li>
+  </ul>
+  <div class="mobile-menu-cta">
+    <a href="#kontakt" class="btn-primary" onclick="toggleMenu()">Rezervovat degustaci</a>
+  </div>
+</div>
 
-	</div>
-	<script src="cards.js"></script>
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Certifikovaný Sommelier · Pardubice</div>
+      <h1 class="hero-title">In Vino<br><em>Veritas</em></h1>
+      <p class="hero-subtitle">Vinotéka s duší. Výběrová vína, odborné poradenství a nezapomenutelné degustace v srdci Pardubic.</p>
+      <div class="hero-actions">
+        <a href="#degustace" class="btn-primary">Rezervovat degustaci</a>
+        <a href="#vina" class="btn-outline">Prohlédnout vína</a>
+      </div>
+    </div>
+    <div class="hero-right" aria-label="Základní informace o vinotéce">
+      <div class="hero-stats" id="heroStatsParallax">
+        <div class="hero-stat"><span class="num">200+</span><span class="lbl">druhů vín</span></div>
+        <div class="hero-stat"><span class="num">15+</span><span class="lbl">let zkušeností</span></div>
+        <div class="hero-stat"><span class="num">1</span><span class="lbl">certif. sommelier</span></div>
+      </div>
+    </div>
+  </div>
+</section>
 
+<!-- MARQUEE -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <span class="marquee-item">Výběrová vína</span>
+    <span class="marquee-item">Certifikovaný sommelier</span>
+    <span class="marquee-item">Řízená degustace</span>
+    <span class="marquee-item">Odborné poradenství</span>
+    <span class="marquee-item">Bezbariérový přístup</span>
+    <span class="marquee-item">Pronájem prostor</span>
+    <span class="marquee-item">Archivace vín</span>
+    <span class="marquee-item">Dárkové balení</span>
+    <span class="marquee-item">Výběrová vína</span>
+    <span class="marquee-item">Certifikovaný sommelier</span>
+    <span class="marquee-item">Řízená degustace</span>
+    <span class="marquee-item">Odborné poradenství</span>
+    <span class="marquee-item">Bezbariérový přístup</span>
+    <span class="marquee-item">Pronájem prostor</span>
+    <span class="marquee-item">Archivace vín</span>
+    <span class="marquee-item">Dárkové balení</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="o-nas" class="about">
+  <div class="about-inner">
+    <div class="about-visual reveal">
+      <img class="about-img-main" src="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=1974&auto=format&fit=crop" alt="Vinotéka">
+      <img class="about-img-accent" src="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?q=80&w=800&auto=format&fit=crop" alt="Degustace">
+      <div class="about-badge"><span class="yr">2008</span><span class="yl">Otevřeno</span></div>
+    </div>
+    <div class="about-text">
+      <p class="section-eyebrow reveal">O nás</p>
+      <h2 class="section-title reveal reveal-delay-1">Víno jako <em>příběh,</em><br>ne jako produkt</h2>
+      <p class="section-text reveal reveal-delay-2">Jsme rodinná vinotéka v Pardubicích s bezbariérovým přístupem. Každé víno, které nabízíme, prošlo přísným výběrem našeho certifikovaného sommeliera. Věříme, že správné víno má příběh — a rádi vám ho vyprávíme.</p>
+      <p class="section-text reveal reveal-delay-2">Najdete u nás vína z Moravy, Čech i zahraničních oblastí. Pomůžeme vám vybrat víno pro každou příležitost — od intimní večeře po firemní akci.</p>
+      <div class="about-features reveal reveal-delay-3">
+        <div class="about-feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M12 2L3 7l9 5 9-5-9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></div>
+          <div class="feature-text"><p class="ft">Certifikovaný sommelier</p><p class="fd">Odborný výklad a poradenství při výběru vína</p></div>
+        </div>
+        <div class="about-feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+          <div class="feature-text"><p class="ft">Bezbariérový přístup</p><p class="fd">Dostupná vinotéka pro každého zákazníka</p></div>
+        </div>
+        <div class="about-feature">
+          <div class="feature-icon"><svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 3H8"/></svg></div>
+          <div class="feature-text"><p class="ft">Pronájem prostor</p><p class="fd">Firemní akce a soukromé degustace</p></div>
+        </div>
+      </div>
+      <a href="#kontakt" class="btn-primary reveal reveal-delay-4">Navštivte nás</a>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="sluzby" class="services">
+  <div class="services-header">
+    <p class="section-eyebrow reveal">Co nabízíme</p>
+    <h2 class="section-title reveal reveal-delay-1">Naše <em>služby</em></h2>
+    <p class="section-text reveal reveal-delay-2">Od výběru lahve až po celý degustační večer — jsme tu pro vás.</p>
+  </div>
+  <div class="services-grid">
+    <div class="service-card reveal">
+      <div class="service-num">01</div>
+      <h3 class="service-title">Prodej vín</h3>
+      <p class="service-desc">Přes 200 druhů vín z Moravy, Čech, Itálie, Francie, Španělska a dalších světových oblastí. Pečlivě vybraná nabídka pro všechny příležitosti a rozpočty.</p>
+      <a href="#vina" class="service-link">Prohlédnout <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="service-card reveal reveal-delay-1">
+      <div class="service-num">02</div>
+      <h3 class="service-title">Degustace vín</h3>
+      <p class="service-desc">Ochutnávky s certifikovaným sommeliérem, odborným výkladem a průvodcem světem vín. Ideální pro milovníky vína i začátečníky.</p>
+      <a href="#degustace" class="service-link">Rezervovat <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="service-card reveal reveal-delay-2">
+      <div class="service-num">03</div>
+      <h3 class="service-title">Odborné poradenství</h3>
+      <p class="service-desc">Pomůžeme vám sestavit vinný sklep, vybrat víno k jídlu nebo navrhnout ideální dárkový koš. Zkušenosti a znalosti k vašim službám.</p>
+      <a href="#kontakt" class="service-link">Zeptat se <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+    <div class="service-card reveal reveal-delay-3">
+      <div class="service-num">04</div>
+      <h3 class="service-title">Firemní akce</h3>
+      <p class="service-desc">Pronájem prostoru s řízenou degustací pro firemní teambuildingové akce, večírky a speciální události. Kapacita až 20 osob.</p>
+      <a href="#kontakt" class="service-link">Informace <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<!-- WINES -->
+<section id="vina" class="wines">
+  <div class="wines-header">
+    <div>
+      <p class="section-eyebrow reveal">Naše nabídka</p>
+      <h2 class="section-title reveal reveal-delay-1">Výběrová <em>vína</em></h2>
+    </div>
+  </div>
+  <div class="wines-grid" id="winesGrid">
+    <!-- rendered by JS -->
+  </div>
+</section>
+
+<!-- AUTO IMAGE SLIDER -->
+<section class="slider-section" aria-label="Galerie prostoru a atmosféry">
+  <div class="slider-mask">
+    <div class="slider-track" id="sliderTrack">
+      <!-- rendered by JS -->
+    </div>
+  </div>
+</section>
+
+<!-- DEGUSTACE -->
+<section id="degustace" class="degustace reveal" aria-label="Degustace vín">
+  <div class="degustace-inner">
+    <div class="degustace-layout">
+      <div class="degustace-content">
+        <p class="section-eyebrow">Zažijte víno naplno</p>
+        <h2 class="section-title">Degustace<br><em>s naším sommeliérem</em></h2>
+        <p class="section-text">Degustace má působit jako večer, ne jako obyčejná nabídka. Připravíme výběr vín, atmosféru i výklad tak, aby si ho užili začátečníci i lidé, kteří víno znají.</p>
+        <div class="deg-options">
+          <div class="deg-option" data-num="01">
+            <div>
+              <h4 class="deg-option-title">Základní degustace</h4>
+              <p class="deg-option-desc">4–6 vín s odborným výkladem. Ideální jako příjemný úvod do světa vína.</p>
+            </div>
+          </div>
+          <div class="deg-option" data-num="02">
+            <div>
+              <h4 class="deg-option-title">Tematická degustace</h4>
+              <p class="deg-option-desc">Region, odrůda nebo ročník podle zvoleného tématu. Vhodné pro pokročilejší milovníky vína.</p>
+            </div>
+          </div>
+          <div class="deg-option" data-num="03">
+            <div>
+              <h4 class="deg-option-title">Firemní degustace</h4>
+              <p class="deg-option-desc">Soukromý večer pro tým nebo skupinu, včetně možnosti přizpůsobení programu.</p>
+            </div>
+          </div>
+        </div>
+        <a href="#kontakt" class="btn-primary">Rezervovat degustaci</a>
+      </div>
+      <div class="degustace-media">
+        <img src="https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1400&q=85" alt="Degustace vína ve sklence">
+        <div class="degustace-card">
+          <strong>4–8 vín</strong>
+          <span>řízená ochutnávka, doporučení párování a prostor pro otázky</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="galerie" class="gallery">
+  <div class="gallery-header reveal">
+    <div>
+      <h2 class="section-title">Galerie</h2>
+    </div>
+  </div>
+  <div class="gallery-grid" id="photosGrid">
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=80" alt="Lahve vína v interiéru" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item is-video"><video autoplay muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1000&q=80"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" type="video/mp4"></video><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M8 5v14l11-7z"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=1200&q=80" alt="Sklenice vína" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1474722883778-792e7990302f?auto=format&fit=crop&w=1200&q=80" alt="Rosé víno" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1566467021728-30b77945c3c2?auto=format&fit=crop&w=1200&q=80" alt="Degustace vín" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item is-video"><video autoplay muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=1000&q=80"><source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4"></video><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M8 5v14l11-7z"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1547595628-c61a29f496f0?auto=format&fit=crop&w=1200&q=80" alt="Červené víno ve sklepě" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1567696911980-2eed69a46042?auto=format&fit=crop&w=1200&q=80" alt="Výběr lahví" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?auto=format&fit=crop&w=1200&q=80" alt="Nalévání červeného vína" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=1200&q=80" alt="Bílé víno" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+    <div class="gallery-item is-video"><video autoplay muted loop playsinline preload="metadata" poster="https://images.unsplash.com/photo-1566467021728-30b77945c3c2?auto=format&fit=crop&w=1000&q=80"><source src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm" type="video/webm"></video><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M8 5v14l11-7z"/></svg></div></div>
+    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1528823872057-9c018a7a7553?auto=format&fit=crop&w=1200&q=80" alt="Prostor vinotéky" loading="lazy"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div></div>
+  </div>
+</section>
+
+<!-- NEWS -->
+<section id="aktuality" class="news">
+  <div class="news-header">
+    <div>
+      <p class="section-eyebrow reveal">Co se u nás děje</p>
+      <h2 class="section-title reveal reveal-delay-1">Aktuality</h2>
+    </div>
+    <a href="#" class="btn-outline reveal" id="vsechnyPrispevkyBtn">Všechny příspěvky</a>
+  </div>
+  <div class="news-grid" id="newsGrid">
+    <!-- rendered by JS -->
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-inner">
+    <div class="testimonials-header">
+      <p class="section-eyebrow reveal">Co říkají zákazníci</p>
+      <h2 class="section-title reveal reveal-delay-1">Reference</h2>
+    </div>
+    <div class="testimonials-track">
+      <div class="testimonial-card reveal">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Navštívili jsme vinotéku s partnerkou a byli jsme nadšeni. Sommelier nás provedl výběrem a doporučil skvělé moravské víno, které jsme vůbec neznali. Teď jsme pravidelní zákazníci.</p>
+        <div class="testimonial-author">
+          <img class="testimonial-avatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=100&auto=format&fit=crop" alt="Jan Novák">
+          <div><p class="testimonial-name">Jan Novák</p><p class="testimonial-role">Pardubice</p></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-1">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Pořádali jsme firemní teambuilding a degustace byla naprostý hit. Profesionální přístup, výborný výběr vín a příjemná atmosféra. Určitě zopakujeme!</p>
+        <div class="testimonial-author">
+          <img class="testimonial-avatar" src="https://images.unsplash.com/photo-1494790108755-2616b612b5bc?q=80&w=100&auto=format&fit=crop" alt="Petra Horáčková">
+          <div><p class="testimonial-name">Petra Horáčková</p><p class="testimonial-role">HR Manager, Pardubice</p></div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal reveal-delay-2">
+        <div class="testimonial-stars">★★★★★</div>
+        <div class="testimonial-quote">"</div>
+        <p class="testimonial-text">Nejlepší vinotéka v Pardubicích, bez diskuze. Obrovský výběr, férové ceny a odborný personál. Bezbariérový přístup ocenil i můj tatínek.</p>
+        <div class="testimonial-author">
+          <img class="testimonial-avatar" src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=100&auto=format&fit=crop" alt="Marie Vávrová">
+          <div><p class="testimonial-name">Marie Vávrová</p><p class="testimonial-role">Pardubice</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="kontakt" class="contact">
+  <div class="contact-inner">
+    <div class="contact-info">
+      <p class="section-eyebrow reveal">Navštivte nás</p>
+      <h2 class="section-title reveal reveal-delay-1">Kontakt &<br><em>Otevírací doby</em></h2>
+      <div class="contact-detail reveal reveal-delay-2">
+        <div class="contact-detail-icon"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+        <div><p class="contact-label">Adresa</p><p class="contact-value">Zelená 297, Pardubičky<br>530 03 Pardubice</p></div>
+      </div>
+      <div class="contact-detail reveal reveal-delay-2">
+        <div class="contact-detail-icon"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.88 9.1a19.79 19.79 0 01-3.07-8.67A2 2 0 012.81 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L7.09 9.91a16 16 0 006 6l.97-.97a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg></div>
+        <div><p class="contact-label">Telefon</p><p class="contact-value"><a href="tel:+420604967920">+420 604 967 920</a><br><a href="tel:+420604515230">+420 604 515 230</a><br><a href="tel:+420608856930">+420 608 856 930</a></p></div>
+      </div>
+      <div class="contact-detail reveal reveal-delay-2">
+        <div class="contact-detail-icon"><svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+        <div><p class="contact-label">E-mail</p><p class="contact-value"><a href="mailto:vinopce@volny.cz">vinopce@volny.cz</a></p></div>
+      </div>
+      <div class="contact-detail reveal reveal-delay-3">
+        <div class="contact-detail-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><p class="contact-label">Otevírací doby</p><p class="contact-value">Po–Pá: 10:00 – 18:00<br>So: 10:00 – 14:00<br>Ne: Zavřeno</p></div>
+      </div>
+    </div>
+    <div class="contact-form reveal reveal-delay-1">
+      <h3 style="font-family:var(--font-serif);font-size:1.6rem;color:var(--ink);margin-bottom:2rem;font-weight:400;">Napište nám</h3>
+      <div class="form-group">
+        <label class="form-label">Jméno a příjmení</label>
+        <input class="form-input" type="text" id="f-name" placeholder="Jan Novák">
+      </div>
+      <div class="form-group">
+        <label class="form-label">E-mail</label>
+        <input class="form-input" type="email" id="f-email" placeholder="jan@example.cz">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Předmět</label>
+        <select class="form-select" id="f-subject">
+          <option value="">Vyberte předmět...</option>
+          <option>Rezervace degustace</option>
+          <option>Dotaz k vínům</option>
+          <option>Firemní akce</option>
+          <option>Jiné</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Zpráva</label>
+        <textarea class="form-textarea" id="f-message" placeholder="Napište nám..."></textarea>
+      </div>
+      <button class="form-submit" onclick="submitForm()">Odeslat zprávu</button>
+      <div class="form-msg" id="formMsg">Děkujeme za vaši zprávu! Ozveme se do 24 hodin.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MAP -->
+<div class="map-section">
+  <div class="map-pin-card">
+    <h4>In Vino Veritas</h4>
+    <p>Zelená 297, Pardubičky<br>530 03 Pardubice<br><br>IČ: 05611075 · DIČ: CZ05611075</p>
+    <a href="https://maps.google.com/?q=Zelena+297+Pardubice" target="_blank" rel="noopener">Otevřít v Google Maps →</a>
+  </div>
+  <iframe
+    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2564.3!2d15.7698!3d50.0345!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x470dca5ed2e18c85%3A0x400af0f6614920e0!2sZelen%C3%A1%20297%2C%20530%2003%20Pardubice-Pardubi%C4%8Dky!5e0!3m2!1scs!2scz!4v1712000000000"
+    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+    title="Mapa - In Vino Veritas Pardubice">
+  </iframe>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">
+        <svg width="30" height="38" viewBox="0 0 52 64" fill="none">
+          <rect x="23" y="42" width="6" height="18" fill="#C4785A" rx="0.5"/>
+          <path d="M26 42 Q26 34 20 28" stroke="#C4785A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M26 42 Q26 34 32 28" stroke="#C4785A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M26 36 Q26 30 26 22" stroke="#C4785A" stroke-width="2" fill="none" stroke-linecap="round"/>
+          <path d="M20 28 Q14 22 10 18" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M20 28 Q16 22 18 16" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M32 28 Q38 22 42 18" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M32 28 Q36 22 34 16" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M26 22 Q22 16 20 10" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M26 22 Q30 16 32 10" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M26 22 Q26 14 26 8" stroke="#C4785A" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <circle cx="10" cy="17" r="2.5" fill="#C4785A"/>
+          <circle cx="18" cy="15" r="2" fill="#C4785A"/>
+          <circle cx="20" cy="9" r="2" fill="#C4785A"/>
+          <circle cx="26" cy="6" r="2.5" fill="#C4785A"/>
+          <circle cx="32" cy="9" r="2" fill="#C4785A"/>
+          <circle cx="34" cy="15" r="2" fill="#C4785A"/>
+          <circle cx="42" cy="17" r="2.5" fill="#C4785A"/>
+        </svg>
+        <div class="nav-logo-text">
+          <span class="brand">In Vino Veritas</span>
+          <span class="sub">Vinotéka Pardubice</span>
+        </div>
+      </a>
+      <p class="footer-tagline">Víno není jen nápoj — je to příběh, kultura a setkání. Přijďte ho prožít s námi v Pardubicích.</p>
+    </div>
+    <div>
+      <h4 class="footer-heading">Navigace</h4>
+      <ul class="footer-links">
+        <li><a href="#o-nas">O nás</a></li>
+        <li><a href="#sluzby">Služby</a></li>
+        <li><a href="#vina">Vína</a></li>
+        <li><a href="#degustace">Degustace</a></li>
+        <li><a href="#galerie">Galerie</a></li>
+        <li><a href="#aktuality">Aktuality</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Služby</h4>
+      <ul class="footer-links">
+        <li><a href="#sluzby">Prodej vín</a></li>
+        <li><a href="#degustace">Degustace</a></li>
+        <li><a href="#sluzby">Poradenství</a></li>
+        <li><a href="#sluzby">Firemní akce</a></li>
+        <li><a href="#kontakt">Dárkové balení</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Kontakt</h4>
+      <p class="footer-contact-item">Zelená 297, Pardubičky<br>530 03 Pardubice</p>
+      <p class="footer-contact-item"><a href="tel:+420604967920">+420 604 967 920</a></p>
+      <p class="footer-contact-item"><a href="mailto:vinopce@volny.cz">vinopce@volny.cz</a></p>
+      <p class="footer-contact-item">IČ: 05611075<br>DIČ: CZ05611075</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 In Vino RDD s.r.o. — Vinotéka In Vino Veritas Pardubice. Všechna práva vyhrazena.</p>
+    <div class="footer-legal">
+      <a href="#">Ochrana osobních údajů</a>
+      <a href="#">Obchodní podmínky</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ADMIN TRIGGER -->
+<button class="admin-trigger" id="adminTrigger" title="Správa webu" onclick="openAdmin()">
+  <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 10-16 0"/></svg>
+</button>
+
+<!-- ADMIN OVERLAY -->
+<div class="admin-overlay" id="adminOverlay">
+  <div class="admin-login" id="adminLogin">
+    <h3>Správa webu</h3>
+    <p>Zadejte přihlašovací heslo pro přístup do administrace.</p>
+    <div class="admin-field">
+      <label>Heslo</label>
+      <input type="password" id="adminPwd" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkAdmin()">
+    </div>
+    <div style="display:flex;gap:1rem;margin-top:1rem;">
+      <button class="admin-save" onclick="checkAdmin()">Přihlásit se</button>
+      <button class="admin-save" style="background:transparent;border:1px solid var(--border);color:var(--bark);" onclick="closeAdmin()">Zrušit</button>
+    </div>
+    <div id="adminErr" style="display:none;margin-top:1rem;padding:10px;background:rgba(163,45,45,0.1);border-left:3px solid #c55;font-size:0.82rem;color:#c55;">Nesprávné heslo. Zkuste to znovu.</div>
+  </div>
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <h2>Administrace — In Vino Veritas</h2>
+      <div style="display:flex;gap:0.75rem;align-items:center;">
+        <button class="admin-save" onclick="saveAll()" style="padding:8px 20px;">Uložit změny</button>
+        <button class="admin-close" onclick="closeAdmin()">× Zavřít</button>
+      </div>
+    </div>
+    <div class="admin-body">
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('general', this)">Obecné</button>
+        <button class="admin-tab" onclick="switchAdminTab('vina', this)">Vína</button>
+        <button class="admin-tab" onclick="switchAdminTab('aktuality', this)">Aktuality</button>
+        <button class="admin-tab" onclick="switchAdminTab('galerie', this)">Galerie</button>
+        <button class="admin-tab" onclick="switchAdminTab('kontakt', this)">Kontakt</button>
+        <button class="admin-tab" onclick="switchAdminTab('degustace', this)">Degustace</button>
+      </div>
+
+      <!-- GENERAL -->
+      <div class="admin-section active" id="admin-general">
+        <h3 class="admin-section-title">Obecné informace</h3>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Hero nadpis (řádek 1)</label><input type="text" id="a-hero1" value="In Vino"></div>
+          <div class="admin-field"><label>Hero nadpis (řádek 2)</label><input type="text" id="a-hero2" value="Veritas"></div>
+        </div>
+        <div class="admin-field"><label>Hero podnapis</label><textarea id="a-herosubtitle">Vinotéka s duší. Výběrová vína, odborné poradenství a nezapomenutelné degustace v srdci Pardubic.</textarea></div>
+        <button class="admin-save" onclick="applyGeneral()">Uložit obecné</button>
+        <div class="admin-msg" id="msg-general">Uloženo!</div>
+      </div>
+
+      <!-- VÍNA -->
+      <div class="admin-section" id="admin-vina">
+        <h3 class="admin-section-title">Správa vín</h3>
+        <div id="winesList"></div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Název vína</label><input type="text" id="wine-name" placeholder="Welschriesling"></div>
+          <div class="admin-field"><label>Region</label><input type="text" id="wine-region" placeholder="Morava — Pálava"></div>
+        </div>
+        <div class="admin-field"><label>Popis</label><textarea id="wine-desc" placeholder="Popis vína..."></textarea></div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>URL obrázku</label><input type="text" id="wine-img" placeholder="https://..."></div>
+          <div class="admin-field"><label>Štítek (např. Novinka)</label><input type="text" id="wine-tag" placeholder="Doporučujeme"></div>
+        </div>
+        <button class="admin-save" onclick="addWine()">Přidat víno</button>
+        <div class="admin-msg" id="msg-wine">Víno přidáno!</div>
+      </div>
+
+      <!-- AKTUALITY -->
+      <div class="admin-section" id="admin-aktuality">
+        <h3 class="admin-section-title">Správa aktualit</h3>
+        <div id="newsList"></div>
+        <div class="admin-field"><label>Nadpis</label><input type="text" id="news-title" placeholder="Nadpis aktuality"></div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Datum</label><input type="date" id="news-date"></div>
+          <div class="admin-field"><label>URL obrázku</label><input type="text" id="news-img" placeholder="https://..."></div>
+        </div>
+        <div class="admin-field"><label>Perex</label><textarea id="news-excerpt" placeholder="Krátký popis..."></textarea></div>
+        <button class="admin-save" onclick="addNews()">Přidat aktualitu</button>
+        <div class="admin-msg" id="msg-news">Aktualita přidána!</div>
+      </div>
+
+      <!-- GALERIE -->
+      <div class="admin-section" id="admin-galerie">
+        <h3 class="admin-section-title">Galerie</h3>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>URL fotografie</label><input type="text" id="photo-url" placeholder="https://..."></div>
+          <div class="admin-field"><label>Popisek</label><input type="text" id="photo-alt" placeholder="Popis fotografie"></div>
+        </div>
+        <button class="admin-save" onclick="addPhoto()">Přidat fotografii</button>
+        <div class="admin-msg" id="msg-photo">Fotografie přidána!</div>
+
+      </div>
+
+      <!-- KONTAKT -->
+      <div class="admin-section" id="admin-kontakt">
+        <h3 class="admin-section-title">Kontaktní informace</h3>
+        <div class="admin-field"><label>Adresa</label><textarea id="a-address">Zelená 297, Pardubičky\n530 03 Pardubice</textarea></div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Telefon 1</label><input type="text" id="a-tel1" value="+420 604 967 920"></div>
+          <div class="admin-field"><label>Telefon 2</label><input type="text" id="a-tel2" value="+420 604 515 230"></div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Telefon 3</label><input type="text" id="a-tel3" value="+420 608 856 930"></div>
+          <div class="admin-field"><label>E-mail</label><input type="text" id="a-email" value="vinopce@volny.cz"></div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Po–Pá</label><input type="text" id="a-hours1" value="10:00 – 18:00"></div>
+          <div class="admin-field"><label>So</label><input type="text" id="a-hours2" value="10:00 – 14:00"></div>
+        </div>
+        <div class="admin-field"><label>Ne</label><input type="text" id="a-hours3" value="Zavřeno"></div>
+        <button class="admin-save" onclick="applyContact()">Uložit kontakt</button>
+        <div class="admin-msg" id="msg-kontakt">Kontakt uložen!</div>
+      </div>
+
+      <!-- DEGUSTACE -->
+      <div class="admin-section" id="admin-degustace">
+        <h3 class="admin-section-title">Typy degustací</h3>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Degustace 1 — název</label><input type="text" id="deg1-title" value="Základní degustace"></div>
+          <div class="admin-field"><label>Degustace 1 — popis</label><textarea id="deg1-desc">4–6 vín s odborným výkladem. Ideální pro začátečníky a zájemce o víno. 2 hodiny.</textarea></div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Degustace 2 — název</label><input type="text" id="deg2-title" value="Tematická degustace"></div>
+          <div class="admin-field"><label>Degustace 2 — popis</label><textarea id="deg2-desc">Zaměřeno na konkrétní region, odrůdu nebo ročník. Pro pokročilé milovníky vína. 3 hodiny.</textarea></div>
+        </div>
+        <div class="admin-grid-2">
+          <div class="admin-field"><label>Degustace 3 — název</label><input type="text" id="deg3-title" value="Firemní degustace"></div>
+          <div class="admin-field"><label>Degustace 3 — popis</label><textarea id="deg3-desc">Pro skupiny do 20 osob. Přizpůsobeno vašim potřebám a preferencím. Catering možný.</textarea></div>
+        </div>
+        <button class="admin-save" onclick="applyDegustace()">Uložit degustace</button>
+        <div class="admin-msg" id="msg-degustace">Degustace uloženy!</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const siteData = {
+  wines: [
+    {name:'Welschriesling', region:'Morava — Pálava', desc:'Svěží bílé víno s jemnou kyselostí, vůní citrusů a bílého kvítí. Skvělé k lehkým rybím pokrmům.', img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=800&auto=format&fit=crop', tag:'Doporučujeme'},
+    {name:'Chianti Classico', region:'Toskánsko — Itálie', desc:'Elegantní červené víno s tóny třešně, koření a tabáku. Výrazná tanická struktura s dlouhým dozníváním.', img:'https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?q=80&w=800&auto=format&fit=crop', tag:''},
+    {name:'Rosé de Provence', region:'Provence — Francie', desc:'Bledě růžové víno s jemnou vůní jahod, peří a mandlí. Letní elegance ve sklenici.', img:'https://images.unsplash.com/photo-1474722883778-792e7990302f?q=80&w=800&auto=format&fit=crop', tag:'Novinka'},
+    {name:'Pinot Noir Grand Cru', region:'Burgundsko — Francie', desc:'Archivní výběr s komplexní aromatikou. Víno určené sběratelům a skutečným znalcům.', img:'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?q=80&w=800&auto=format&fit=crop', tag:'Archivní'},
+    {name:'Grüner Veltliner', region:'Dolní Rakousko', desc:'Klasický rakouský veltliner — kořenitý, svěží, s jemnou pepřovou notou. Skvělý k vídeňské kuchyni.', img:'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?q=80&w=800&auto=format&fit=crop', tag:''},
+    {name:'Rioja Reserva', region:'La Rioja — Španělsko', desc:'Španělské Tempranillo zrající v dubových sudech. Bohatá chuť lesního ovoce, vanilky a tabáku.', img:'https://images.unsplash.com/photo-1547595628-c61a29f496f0?q=80&w=800&auto=format&fit=crop', tag:''},
+  ],
+  news: [
+    {title:'Nová kolekce italských vín právě dorazila', date:'2025-04-15', excerpt:'Do naší nabídky jsme zařadili výběr prémiových vín z Toskánska a Piemontu. Přijďte ochutnat Barolo, Barbaresco a další klenoty italského vinařství.', img:'https://images.unsplash.com/photo-1567696911980-2eed69a46042?q=80&w=800&auto=format&fit=crop'},
+    {title:'Jarní degustace — rezervujte si místo', date:'2025-04-02', excerpt:'Zveme vás na jarní tematickou degustaci zaměřenou na bílá vína z Burgundska. Sommelierský průvodce a degustace 8 vybraných vín. Kapacita omezena.', img:'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=1200&q=80'},
+    {title:'Velikonoční dárková vína — ideální tip', date:'2025-03-20', excerpt:'Připravili jsme speciální dárkové balení pro Velikonoce. Vyberte si z naší kolekce a nechte nás víno krásně zabalit s osobním věnováním.', img:'https://images.unsplash.com/photo-1528823872057-9c018a7a7553?q=80&w=800&auto=format&fit=crop'},
+  ],
+};
+
+// ── SLIDER IMAGES ──
+const sliderImgs = [
+  'https://images.unsplash.com/photo-1528823872057-9c018a7a7553?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1567696911980-2eed69a46042?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1547595628-c61a29f496f0?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1584916201218-f4242ceb4809?auto=format&fit=crop&w=900&q=80',
+  'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?auto=format&fit=crop&w=900&q=80',
+];
+
+// ── PAGE LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('pageLoader').classList.add('done'), 600);
+  renderWinesSection();
+  renderNewsSection();
+  renderSlider();
+  renderAdminLists();
+  attachMediaFallbacks();
+});
+
+// ── REVEAL ──
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); } });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ── NAV SCROLL ──
+window.addEventListener('scroll', () => {
+  document.getElementById('mainNav').classList.toggle('scrolled', window.scrollY > 40);
+  const y = window.scrollY;
+  const bg = document.querySelector('.hero-bg');
+  const stats = document.getElementById('heroStatsParallax');
+  if (bg) bg.style.transform = `scale(1.04) translateY(${y * 0.08}px)`;
+  if (stats) stats.style.transform = `translateY(${-26 + Math.min(y * 0.03, 34)}px)`;
+});
+
+// ── MOBILE MENU ──
+let menuOpen = false;
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  document.getElementById('mobileMenu').classList.toggle('open', menuOpen);
+  const h1 = document.getElementById('h1'), h2 = document.getElementById('h2'), h3 = document.getElementById('h3');
+  if (menuOpen) {
+    h1.style.cssText = 'transform:translateY(6px) rotate(45deg)';
+    h2.style.cssText = 'opacity:0';
+    h3.style.cssText = 'transform:translateY(-6px) rotate(-45deg)';
+  } else {
+    h1.style.cssText = h2.style.cssText = h3.style.cssText = '';
+  }
+}
+
+function attachMediaFallbacks() {
+  const fallbackImage = 'https://images.unsplash.com/photo-1510812431401-41d2bd2722f3?auto=format&fit=crop&w=1200&q=80';
+  document.querySelectorAll('img').forEach(img => {
+    img.onerror = () => {
+      if (img.dataset.fallbackApplied === '1') return;
+      img.dataset.fallbackApplied = '1';
+      img.src = fallbackImage;
+    };
+  });
+  document.querySelectorAll('.gallery-item video').forEach(video => {
+    video.addEventListener('error', () => {
+      const poster = video.getAttribute('poster') || fallbackImage;
+      video.outerHTML = `<img src="${poster}" alt="Galerie" loading="lazy">`;
+    }, { once: true });
+  });
+}
+
+// ── CONTACT FORM ──
+function submitForm() {
+  const name = document.getElementById('f-name').value;
+  const email = document.getElementById('f-email').value;
+  if (!name || !email) { alert('Prosím vyplňte jméno a e-mail.'); return; }
+  const msg = document.getElementById('formMsg');
+  msg.style.display = 'block';
+  setTimeout(() => msg.style.display = 'none', 4000);
+}
+
+// ── SLIDER ──
+function renderSlider() {
+  const track = document.getElementById('sliderTrack');
+  const doubled = [...sliderImgs, ...sliderImgs];
+  track.innerHTML = doubled.map(url => `
+    <div class="slider-item">
+      <img src="${url}" alt="Vinotéka" loading="lazy">
+    </div>
+  `).join('');
+  attachMediaFallbacks();
+}
+
+// ── ADMIN ──
+const ADMIN_PWD = 'invino2025';
+function openAdmin() { document.getElementById('adminOverlay').classList.add('open'); }
+function closeAdmin() {
+  document.getElementById('adminOverlay').classList.remove('open');
+  document.getElementById('adminLogin').style.display = 'block';
+  document.getElementById('adminPanel').classList.remove('open');
+  document.getElementById('adminPwd').value = '';
+  document.getElementById('adminErr').style.display = 'none';
+}
+function checkAdmin() {
+  if (document.getElementById('adminPwd').value === ADMIN_PWD) {
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminPanel').classList.add('open');
+  } else {
+    document.getElementById('adminErr').style.display = 'block';
+  }
+}
+function switchAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('admin-' + tab).classList.add('active');
+}
+function showMsg(id) {
+  const el = document.getElementById(id);
+  el.style.display = 'block';
+  setTimeout(() => el.style.display = 'none', 3000);
+}
+
+function renderAdminLists() {
+  const wl = document.getElementById('winesList');
+  wl.innerHTML = '<div class="admin-news-list">' + siteData.wines.map((w,i) =>
+    `<div class="admin-news-item"><span>${w.name} — <em style="color:var(--terracotta);font-size:0.78rem">${w.region}</em></span><button class="adm-del" onclick="deleteWine(${i})">Odstranit</button></div>`
+  ).join('') + '</div>';
+  const nl = document.getElementById('newsList');
+  nl.innerHTML = siteData.news.map((n,i) =>
+    `<div class="admin-news-item"><span>${n.title} <em style="color:var(--bark-light);font-size:0.75rem">(${n.date})</em></span><button class="adm-del" onclick="deleteNews(${i})">Odstranit</button></div>`
+  ).join('');
+}
+
+function addWine() {
+  const n = document.getElementById('wine-name').value;
+  if (!n) return;
+  siteData.wines.push({
+    name: n,
+    region: document.getElementById('wine-region').value,
+    desc: document.getElementById('wine-desc').value,
+    img: document.getElementById('wine-img').value || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?q=80&w=800&auto=format&fit=crop',
+    tag: document.getElementById('wine-tag').value
+  });
+  renderWinesSection(); renderAdminLists();
+  ['wine-name','wine-region','wine-desc','wine-img','wine-tag'].forEach(id => document.getElementById(id).value = '');
+  showMsg('msg-wine');
+}
+function deleteWine(i) { siteData.wines.splice(i,1); renderWinesSection(); renderAdminLists(); }
+
+function renderWinesSection() {
+  document.getElementById('winesGrid').innerHTML = siteData.wines.slice(0,5).map((w,i) => `
+    <div class="wine-card reveal visible" style="transition-delay:${i*0.08}s">
+      <div class="wine-card-img"><img src="${w.img}" alt="${w.name}" loading="lazy"></div>
+      <div class="wine-card-body">
+        <p class="wine-region">${w.region}</p>
+        <h3 class="wine-name">${w.name}</h3>
+        <p class="wine-desc">${w.desc}</p>
+      </div>
+      ${w.tag ? `<div class="wine-tag">${w.tag}</div>` : ''}
+    </div>`).join('');
+}
+
+function addNews() {
+  const t = document.getElementById('news-title').value;
+  if (!t) return;
+  siteData.news.unshift({
+    title: t,
+    date: document.getElementById('news-date').value,
+    excerpt: document.getElementById('news-excerpt').value,
+    img: document.getElementById('news-img').value || 'https://images.unsplash.com/photo-1567696911980-2eed69a46042?q=80&w=800&auto=format&fit=crop'
+  });
+  renderNewsSection(); renderAdminLists();
+  ['news-title','news-date','news-excerpt','news-img'].forEach(id => document.getElementById(id).value = '');
+  showMsg('msg-news');
+}
+function deleteNews(i) { siteData.news.splice(i,1); renderNewsSection(); renderAdminLists(); }
+
+function renderNewsSection() {
+  document.getElementById('newsGrid').innerHTML = siteData.news.slice(0,3).map(n => {
+    const d = n.date ? new Date(n.date).toLocaleDateString('cs-CZ', {day:'numeric',month:'long',year:'numeric'}) : '';
+    return `<div class="news-card reveal visible">
+      <div class="news-card-img"><img src="${n.img}" alt="${n.title}" loading="lazy"></div>
+      <div class="news-card-body">
+        <p class="news-date">${d}</p>
+        <h3 class="news-title">${n.title}</h3>
+        <p class="news-excerpt">${n.excerpt}</p>
+        <a href="#" class="news-more">Číst více <svg viewBox="0 0 24 24" stroke-width="1.5" style="width:14px;stroke:currentColor;fill:none"><path d="M5 12h14M12 5l7 7-7 7"/></svg></a>
+      </div>
+    </div>`;
+  }).join('');
+  attachMediaFallbacks();
+}
+
+function addPhoto() {
+  const url = document.getElementById('photo-url').value;
+  const alt = document.getElementById('photo-alt').value || 'Vinotéka';
+  if (!url) return;
+  const grid = document.getElementById('photosGrid');
+  const item = document.createElement('div');
+  item.className = 'gallery-item';
+  item.innerHTML = `<img src="${url}" alt="${alt}"><div class="gallery-item-overlay"><svg viewBox="0 0 24 24" stroke-width="1.5" style="width:36px;stroke:var(--linen);fill:none"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>`;
+  grid.appendChild(item);
+  document.getElementById('photo-url').value = ''; document.getElementById('photo-alt').value = '';
+  attachMediaFallbacks();
+  showMsg('msg-photo');
+}
+
+function applyGeneral() {
+  const h1 = document.getElementById('a-hero1').value;
+  const h2 = document.getElementById('a-hero2').value;
+  const sub = document.getElementById('a-herosubtitle').value;
+  const heroEl = document.querySelector('.hero-title');
+  if (heroEl) heroEl.innerHTML = `${h1}<br><em>${h2}</em>`;
+  const subEl = document.querySelector('.hero-subtitle');
+  if (subEl) subEl.textContent = sub;
+  showMsg('msg-general');
+}
+
+function applyContact() {
+  const addr = document.getElementById('a-address').value;
+  const t1 = document.getElementById('a-tel1').value;
+  const t2 = document.getElementById('a-tel2').value;
+  const t3 = document.getElementById('a-tel3').value;
+  const em = document.getElementById('a-email').value;
+  const h1 = document.getElementById('a-hours1').value;
+  const h2 = document.getElementById('a-hours2').value;
+  const h3 = document.getElementById('a-hours3').value;
+  const vals = document.querySelectorAll('.contact-value');
+  if (vals[0]) vals[0].innerHTML = addr.replace(/\n/g,'<br>');
+  if (vals[1]) vals[1].innerHTML = `<a href="tel:${t1.replace(/ /g,'')}">${t1}</a><br><a href="tel:${t2.replace(/ /g,'')}">${t2}</a><br><a href="tel:${t3.replace(/ /g,'')}">${t3}</a>`;
+  if (vals[2]) vals[2].innerHTML = `<a href="mailto:${em}">${em}</a>`;
+  if (vals[3]) vals[3].innerHTML = `Po–Pá: ${h1}<br>So: ${h2}<br>Ne: ${h3}`;
+  showMsg('msg-kontakt');
+}
+
+function applyDegustace() {
+  const opts = document.querySelectorAll('.deg-option');
+  if (opts[0]) { opts[0].querySelector('.deg-option-title').textContent = document.getElementById('deg1-title').value; opts[0].querySelector('.deg-option-desc').textContent = document.getElementById('deg1-desc').value; }
+  if (opts[1]) { opts[1].querySelector('.deg-option-title').textContent = document.getElementById('deg2-title').value; opts[1].querySelector('.deg-option-desc').textContent = document.getElementById('deg2-desc').value; }
+  if (opts[2]) { opts[2].querySelector('.deg-option-title').textContent = document.getElementById('deg3-title').value; opts[2].querySelector('.deg-option-desc').textContent = document.getElementById('deg3-desc').value; }
+  showMsg('msg-degustace');
+}
+
+function saveAll() {
+  applyGeneral(); applyContact(); applyDegustace(); renderWinesSection(); renderNewsSection();
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--terracotta);color:var(--white);padding:13px 30px;font-family:var(--font-sans);font-size:0.78rem;letter-spacing:0.1em;z-index:9999;';
+  toast.textContent = 'Všechny změny byly uloženy';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+// ── "VŠECHNY PŘÍSPĚVKY" ──
+document.getElementById('vsechnyPrispevkyBtn').addEventListener('click', function(e) {
+  e.preventDefault();
+  // scroll to aktuality and show toast
+  document.getElementById('aktuality').scrollIntoView({behavior:'smooth'});
+  const toast = document.createElement('div');
+  toast.style.cssText = 'position:fixed;bottom:2rem;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--linen);padding:13px 30px;font-family:var(--font-sans);font-size:0.78rem;letter-spacing:0.1em;z-index:9999;';
+  toast.textContent = 'Zobrazeny všechny aktuality';
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+});
+
+// ── WINE CARD TILT ──
+if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  document.querySelectorAll('.wine-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      card.style.transform = `translateY(-6px) rotateX(${-y * 2.4}deg) rotateY(${x * 2.8}deg)`;
+    });
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'translateY(0px) rotateX(0deg) rotateY(0deg)';
+      setTimeout(() => {
+        if (!card.matches(':hover')) card.style.transform = '';
+      }, 240);
+    });
+  });
+}
+</script>
 </body>
-
 </html>
